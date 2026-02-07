@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortfolioApp", "PortfolioApp.csproj", "{76930785-ED4B-4A15-B9E2-5E271C23DC52}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortfolioApp.Data", "..\PortfolioApp.Data\PortfolioApp.Data.csproj", "{98204FDB-FCFC-4713-AD89-84D0E6CFF00D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{76930785-ED4B-4A15-B9E2-5E271C23DC52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76930785-ED4B-4A15-B9E2-5E271C23DC52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76930785-ED4B-4A15-B9E2-5E271C23DC52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76930785-ED4B-4A15-B9E2-5E271C23DC52}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98204FDB-FCFC-4713-AD89-84D0E6CFF00D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98204FDB-FCFC-4713-AD89-84D0E6CFF00D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98204FDB-FCFC-4713-AD89-84D0E6CFF00D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98204FDB-FCFC-4713-AD89-84D0E6CFF00D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
