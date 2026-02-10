@@ -45,21 +45,21 @@ namespace PortfolioApp
             });
 
             builder.Services.AddScoped<IEmailSender, SmtpEmailSender>(i =>
-            new SmtpEmailSender(
-                builder.Configuration["EmailSender:Host"],
-                builder.Configuration.GetValue<int>("EmailSender:Port"),
-                builder.Configuration.GetValue<bool>("EmailSender:EmailSender"),
-                builder.Configuration["EmailSender:UserName"],
-                builder.Configuration["EmailSender:Password"]
-            ));
-            
+                 new SmtpEmailSender(
+                 builder.Configuration["EmailSender:Host"],
+                 builder.Configuration.GetValue<int>("EmailSender:Port"),
+                 builder.Configuration.GetValue<bool>("EmailSender:EnableSSL"),
+                 builder.Configuration["EmailSender:UserName"],
+                 builder.Configuration["EmailSender:Password"])
+         );
+
             var app = builder.Build();
         
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
             }
-
+            app.UseHttpsRedirection();
             app.UseStaticFiles();
             app.UseRouting();
             app.UseAuthentication();

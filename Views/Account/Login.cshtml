@@ -1,0 +1,21 @@
+﻿@model LoginViewModel
+@{
+	ViewData["Title"] = "Login"; 
+}
+<form asp-action="Login" method="post">
+    <div asp-validation-summary="All"></div>
+    <div class="mb-3">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control">
+        <div id="emailHelp" class="form-text">E-posta adresinizi asla başkalarıyla paylaşmayacağız.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control">
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="exampleCheck1">
+        <label class="form-check-label" for="exampleCheck1">Check me out</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Giriş</button>
+</form>
