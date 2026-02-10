@@ -24,23 +24,51 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="navbarNav">
+            
+            <ul class="navbar-nav me-auto">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">
+                            Home
+                        </a>
+                    </li>
 
-                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link">
+                            @User.Identity.Name
+                        </a>
+                    </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                            Logout
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Register">
+                            Register
+                        </a>
+                    </li>
 
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Car" asp-action="List"></a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About"></a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Login">
+                            Login
+                        </a>
+                    </li>
+                }
+            </ul>
 
-                </ul>
 
                 <form asp-controller="Car" asp-action="List" method="get" class="d-flex" role="search">
                     <input class="form-control form-control-sm me-2" type="search" name="searchString" placeholder="Ara..." aria-label="Search">
                     <button class="btn btn-outline-warning btn-sm" type="submit">🔍</button>
                 </form>
 
-            </div>
+          
         </div>
     </nav>
 

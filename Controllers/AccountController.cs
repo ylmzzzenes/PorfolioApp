@@ -134,13 +134,79 @@ namespace PortfolioApp.Controllers
             return View(model);
         }
 
-        //public async Task<IActionResult> Logout()
-        //{
-        //    await _signInManager.SignOutAsync();
-        //    return RedirectToAction("Login", "Account");
-        //}
+        public async Task<IActionResult> logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("login", "account");
+        }
 
-       
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> ForgotPassword(string Email)
+        {
+            if (string.IsNullOrEmpty(Email))
+            {
+                TempData["message"] = "Eposta adresinizi girinziz.";
+                return View();
+            }
+            var user = await _userManager.FindByEmailAsync(Email);
+
+            if(user == null)
+            {
+                TempData["message"] = "Bu email adresiyle hesap bulunamadı.";
+                return View();
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var url = Url.Action("ResetPassword", "Account", new { user.Id, token } , protocol: HttpContext.Request.Scheme);
+
+            await _emailSender.SendEmailAsync(Email, "Parola sıfırlama", $"Parolanızı yenilemek için linke  <a href='{url}'>tıklayınız.</a>");
+
+            TempData["message"] = "Parola sıfırlama linki email adresinize gönderilmiştir.";
+            return View();
+        }
+
+        public IActionResult ResetPassword(string Id, string token)
+        {
+            if(Id == null || token == null)
+            {
+                return RedirectToAction("Login","Account");
+            }
+            var model = new ResetPasswordModel { Token = token };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetPassword(ResetPasswordModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                if(user == null)
+                {
+                    TempData["message"] = "Bu email adresiyle hesap bulunamadı.";
+                    return RedirectToAction("Login", "Account");
+                }
+
+                var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
+
+                if (result.Succeeded)
+                {
+                    TempData["message"] = "Şifreniz değiştrildi.";
+                    return RedirectToAction("Login", "Account");
+                }
+
+                foreach(var err in result.Errors)
+                {
+                    ModelState.AddModelError("", err.Description);
+                }
+            }
+            return View(model);
+        }
     }
 }
