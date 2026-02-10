@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using PortfolioApp.Data.DbContexts;
+using PortfolioApp.Data.Data.Abstract;
+using PortfolioApp.Data.Data.Concrete.EfCore;
+using PortfolioApp.Data.Models;
 
 namespace PortfolioApp
 {
@@ -16,11 +17,44 @@ namespace PortfolioApp
             builder.Services.AddDbContext<PortfolioAppContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("PortfolioApp"));
+
+        });
+            
+            builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<PortfolioAppContext>().AddDefaultTokenProviders();
+            
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.Password.RequiredLength = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.AllowedForNewUsers = true;
+
+                options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
+
+                options.SignIn.RequireConfirmedEmail = true;    
             });
-            builder.Services.AddIdentity<IdentityUser, IdentityRole>().AddEntityFrameworkStores<PortfolioAppContext>();
 
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.SlidingExpiration = true;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+            });
+
+            builder.Services.AddScoped<IEmailSender, SmtpEmailSender>(i =>
+            new SmtpEmailSender(
+                builder.Configuration["EmailSender:Host"],
+                builder.Configuration.GetValue<int>("EmailSender:Port"),
+                builder.Configuration.GetValue<bool>("EmailSender:EmailSender"),
+                builder.Configuration["EmailSender:UserName"],
+                builder.Configuration["EmailSender:Password"]
+            ));
+            
             var app = builder.Build();
-
+        
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
@@ -28,6 +62,8 @@ namespace PortfolioApp
 
             app.UseStaticFiles();
             app.UseRouting();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.MapControllerRoute(
                 name: "default",

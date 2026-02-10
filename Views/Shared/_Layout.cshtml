@@ -1,4 +1,8 @@
-﻿
+﻿@if(TempData["message"] != null){
+    <div class="alert alert-warning">
+        @TempData["message"]
+    </div>
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
