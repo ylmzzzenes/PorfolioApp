@@ -15,7 +15,7 @@ namespace PortfolioApp.TagHelpers
             _userManager = userManager;
             _roleManager = roleManager;
         }
-
+        [HtmlAttributeName("asp-role-users")]
         public string RoleId { get; set; } = null!;
 
         public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
