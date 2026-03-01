@@ -17,5 +17,8 @@ namespace PortfolioApp.ViewModels
         [Compare(nameof(Password), ErrorMessage = "Parola Eşleşmiyor.")]
         public string? ConfirmPassword { get; set; } 
         public IList<string>? SelectedRoles { get; set; }
+        public string? ExistingProfilePicture { get; set; }
+
+        public IFormFile? ProfilImage { get; set; }
     }
 }

@@ -1,7 +1,7 @@
 ﻿@model EditViewModel
 <h2>Edit Users</h2>
 <hr>
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
 	<div asp-validation-summary="All" class="text-danger"></div>
 	<input name="Id" type="hidden" value="@Model.Id">
 		<div class="mb-3">
@@ -12,6 +12,26 @@
 			<label asp-for="Email"></label>
 			<input asp-for="Email" class="form-control">
 		</div>
+			<div style="margin-top:10px">
+				@if (!string.IsNullOrEmpty(Model.ExistingProfilePicture))
+				{
+					<img src="~/images/@Model.ExistingProfilePicture" width="120" />
+				}
+				else
+				{
+					<span>Henüz profil fotoğrafı yok</span>
+				}
+			</div>
+
+			<div style="margin-top:10px">
+				<label>Yeni Fotoğraf</label>
+			<input asp-for="ProfilImage" type="file" class="form-control" />
+			</div>
+
+			<button type="submit" class="btn btn-primary" style="margin-top:10px">
+				Kaydet
+			</button>
+
 		<div class="card-body">
 			<div class="card">
 				<div class="card-header">Parola Güncelle</div>
