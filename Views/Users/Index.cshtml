@@ -7,6 +7,7 @@
 			<th>Id</th>
 			<th>Name</th>
 			<th>Email</th>
+			<th>Resimler</th>
 			<th style="width: 125px;"></th>
 		</tr>
 	</thead>
@@ -16,6 +17,11 @@
 				<td>@user.Id</td>
 				<td>@user.FullName</td>
 				<td>@user.Email</td>
+				<td>
+					<div class="my-4 d-flex">
+						<img src="~/Images/@user.ProfilePicture" alt="" class="avatar rounded-circle float-start me-3" style="width:50px;height:50px;object-fit:cover;">
+					</div>
+				</td>
 				<td>
 					<a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-primary btn-sm">Edit</a>
 					<form asp-action="Delete" method="post" onsubmit="return confirm('Emin misiniz?')" style="display: inline-block;">

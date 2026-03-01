@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApp.Data.Models;
@@ -12,11 +11,13 @@ namespace PortfolioApp.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<AppRole> _roleManager;
+        private readonly IWebHostEnvironment _env;
 
-        public UsersController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager)
+        public UsersController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager, IWebHostEnvironment env)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _env = env;
         }
         public IActionResult Index()
         {
@@ -31,6 +32,7 @@ namespace PortfolioApp.Controllers
             }
             var user = await _userManager.FindByIdAsync(id);
 
+            
             if (user != null)
             {
                 ViewBag.Roles = await _roleManager.Roles.Select(i => i.Name).ToListAsync();
@@ -39,7 +41,8 @@ namespace PortfolioApp.Controllers
                     Id = user.Id,
                     FullName = user.FullName,
                     Email = user.Email,
-                    SelectedRoles = await _userManager.GetRolesAsync(user)
+                    SelectedRoles = await _userManager.GetRolesAsync(user),
+                    ExistingProfilePicture = user.ProfilePicture
                 });
             }
             return RedirectToAction("Index");
@@ -56,11 +59,31 @@ namespace PortfolioApp.Controllers
             {
                 var user = await _userManager.FindByIdAsync(id);
 
-                if(user != null)
+                if (user != null)
                 {
                     user.Email = model.Email;
                     user.FullName = model.FullName;
+
+                    
+                    if (model.ProfilImage != null && model.ProfilImage.Length > 0)
+                    {
+                        
+                        if (!string.IsNullOrEmpty(user.ProfilePicture))
+                        {
+                            var oldPath = Path.Combine(_env.WebRootPath, "images", user.ProfilePicture);
+                            if (System.IO.File.Exists(oldPath))
+                                System.IO.File.Delete(oldPath);
+                        }
+
+                       
+                        var newFileName = UploadedImage(model.ProfilImage); 
+                        if (!string.IsNullOrEmpty(newFileName))
+                            user.ProfilePicture = newFileName;
+                    }
+
+                    
                 }
+
 
                 var result = await _userManager.UpdateAsync(user);
 
@@ -100,5 +123,24 @@ namespace PortfolioApp.Controllers
 
             return RedirectToAction("Index");
         }
+
+        private string UploadedImage(IFormFile file)
+        {
+            var uploadsFolder = Path.Combine(_env.WebRootPath, "images");
+            Directory.CreateDirectory(uploadsFolder);
+
+            var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(file.FileName)}";
+
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using(var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                file.CopyTo(fileStream);
+
+            }
+            return uniqueFileName;
+        }
+
+
     }
 }
