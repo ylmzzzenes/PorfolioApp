@@ -52,7 +52,9 @@ namespace PortfolioApp
                  builder.Configuration["EmailSender:UserName"],
                  builder.Configuration["EmailSender:Password"])
          );
-
+            builder.Services.AddScoped<IPostRepository, EfPostRepository>();
+            builder.Services.AddScoped<ICommentRepository, EfCommentRepository>();
+            builder.Services.AddScoped<ITagRepository, EfTagRepository>();
             var app = builder.Build();
         
             if (!app.Environment.IsDevelopment())
