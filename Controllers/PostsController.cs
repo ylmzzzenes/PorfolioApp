@@ -39,7 +39,18 @@ namespace PortfolioApp.Controllers
                 { Posts = await posts.ToListAsync()});
         }
 
-        
+        public async Task<IActionResult> Details(string url)
+        {
+            return View(await
+                _postRepository
+                .Posts
+                .Include(x =>x.AppUser)
+                .Include(x =>x.Tags)
+                .Include(x => x.Comments)
+                .ThenInclude(x => x.AppUser)
+                .FirstOrDefaultAsync(p => p.Url == url)
+                );
+        }
         public IActionResult Create()
         {
             return View();
@@ -151,6 +162,31 @@ namespace PortfolioApp.Controllers
             }
             ViewBag.Tags = _tagRepository.Tags.ToList();
             return View(model);
+        }
+
+        public IActionResult CreateTag()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> CreateTag(TagViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var tag = new Tag 
+                {
+                    Text = model.Text,
+                    Url = model.Url,
+                    Color = model.Color
+                };
+                
+                
+                _tagRepository.CreateTag(tag);
+                return RedirectToAction("Index");
+            }
+
+            return View(model);
+
         }
 
         private async Task<string> SaveImageAsync(IFormFile file)
