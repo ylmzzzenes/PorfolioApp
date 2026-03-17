@@ -4,11 +4,11 @@ using PortfolioApp.Data.Data.Abstract;
 
 namespace PortfolioApp.ViewComponents
 {
-    public class NewPost:ViewComponent
+    public class NewPosts:ViewComponent
     {
         private readonly IPostRepository _postRepository;
 
-        public NewPost(IPostRepository postRepository)
+        public NewPosts(IPostRepository postRepository)
         {
             _postRepository = postRepository;
         } 
