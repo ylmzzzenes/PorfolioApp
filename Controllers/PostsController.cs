@@ -1,5 +1,6 @@
 ﻿using Google.Apis.Admin.Directory.directory_v1.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -18,13 +19,15 @@ namespace PortfolioApp.Controllers
         private readonly ICommentRepository _commentRepository;
         private readonly ITagRepository _tagRepository;
         private readonly IWebHostEnvironment _env;
+        private readonly UserManager<AppUser> _userManager;
 
-        public PostsController(IPostRepository postRepository, ICommentRepository commentRepository, ITagRepository tagRepository,IWebHostEnvironment env)
+        public PostsController(IPostRepository postRepository, ICommentRepository commentRepository, ITagRepository tagRepository,IWebHostEnvironment env,UserManager<AppUser> userManager)
         {
             _postRepository = postRepository;
             _commentRepository = commentRepository;
             _tagRepository = tagRepository;
             _env = env;
+            _userManager = userManager;
         }
         public async Task<IActionResult> Index(string tag)
         {
@@ -50,6 +53,32 @@ namespace PortfolioApp.Controllers
                 .ThenInclude(x => x.AppUser)
                 .FirstOrDefaultAsync(p => p.Url == url)
                 );
+        }
+
+        public async Task<JsonResult> AddComment(int postId, string text)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+            var user =  await _userManager.FindByIdAsync(userId);
+            var avatar = user?.ProfilePicture;
+
+            var entity = new Comment 
+            {
+                Text =text,
+                PostId = postId,
+                AppUserId = userId!,
+                PublishedOn = DateTime.Now
+            };
+
+            _commentRepository.CreateComment(entity);
+
+            return Json(new 
+            {
+                userName,
+                text,
+                avatar,
+                entity.PublishedOn
+            });
         }
         public IActionResult Create()
         {
