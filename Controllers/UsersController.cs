@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PortfolioApp.Data.Data.Abstract;
 using PortfolioApp.Data.Models;
 using PortfolioApp.ViewModels;
 
@@ -11,12 +12,15 @@ namespace PortfolioApp.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<AppRole> _roleManager;
+        private readonly IUserRepository _userRepository;
+
         private readonly IWebHostEnvironment _env;
 
-        public UsersController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager, IWebHostEnvironment env)
+        public UsersController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager, IWebHostEnvironment env,IUserRepository userRepository)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _userRepository = userRepository;
             _env = env;
         }
         public IActionResult Index()
@@ -122,6 +126,28 @@ namespace PortfolioApp.Controllers
             }
 
             return RedirectToAction("Index");
+        }
+
+        public IActionResult Profile(string username)
+        {
+            if (string.IsNullOrEmpty(username))
+            {
+                return NotFound();
+            }
+
+            var user = _userRepository
+                        .Users
+                        .Include(x => x.Posts)
+                        .Include(x =>x.Comments)
+                        .ThenInclude(x => x.Post)
+                        .FirstOrDefault(u => u.UserName == username);
+
+            if(user == null)
+            {
+                return NotFound();
+            }
+
+            return View(user);
         }
 
         private string UploadedImage(IFormFile file)

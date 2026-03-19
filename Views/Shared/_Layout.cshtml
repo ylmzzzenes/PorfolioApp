@@ -40,7 +40,10 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link">
+                        <a class="nav-link"
+                           asp-controller="Users"
+                           asp-action="Profile"
+                           asp-route-username="@User.Identity.Name">
                             @User.Identity.Name
                         </a>
                     </li>
@@ -50,6 +53,7 @@
                             Logout
                         </a>
                     </li>
+            
                 }
                 else
                 {
@@ -68,10 +72,14 @@
             </ul>
 
 
-                <form asp-controller="Car" asp-action="List" method="get" class="d-flex" role="search">
-                    <input class="form-control form-control-sm me-2" type="search" name="searchString" placeholder="Ara..." aria-label="Search">
-                    <button class="btn btn-outline-warning btn-sm" type="submit">🔍</button>
-                </form>
+            <form asp-controller="Search" asp-action="Index" method="get" class="d-flex" role="search">
+                <input class="form-control form-control-sm me-2"
+                       type="search"
+                       name="q"
+                       placeholder="Kullanıcı, post ara..."
+                       aria-label="Search">
+                <button class="btn btn-outline-warning btn-sm" type="submit">🔍</button>
+            </form>
 
           
         </div>

@@ -55,6 +55,7 @@ namespace PortfolioApp
             builder.Services.AddScoped<IPostRepository, EfPostRepository>();
             builder.Services.AddScoped<ICommentRepository, EfCommentRepository>();
             builder.Services.AddScoped<ITagRepository, EfTagRepository>();
+            builder.Services.AddScoped<IUserRepository, EfUserRepository>();
             var app = builder.Build();
         
             if (!app.Environment.IsDevelopment())
