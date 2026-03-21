@@ -1,124 +1,167 @@
-﻿@model Post
+@model Post
+@{
+    ViewData["Title"] = Model.Title;
+}
+
 <div class="row">
-	<div class="col-lg-8">
-		<div class="bg-white p-4">
-			<h1 class="h4 mb-4">@Model.Title</h1>
-			<div class="tags">
-				@foreach (var tag in Model.Tags)
-				{
-					<a href="/posts/tag/@tag.Url" class="badge bg-@tag.Color bg-opacity-10 text-@tag.Color mb-2 fw-bold">@tag.Text</a>
-				}
-			</div>
-			<img src="~/images/@Model.CoverImagePath" class="img-fluid rounded" alt="">
-			<ul class="list-inline my-lg-2">
-				<li class="list-inline-item"><i class="bi bi-calendar-date"></i>@Model.PublishedOn.ToString("d")</li>
-				<li class="list-inline-item"><i class="bi bi-person-circle"></i><a href="/profile/@Model.AppUser.UserName">@Model.AppUser.FullName</a></li>
-			</ul>
-			<hr class="py-3">
-			<div>
-				@Html.Raw(@Model.Content)
-			</div>
-			<div class="bg-white mt-3">
-				<div class="card border-0">
-					<div class="card-header pb-0">
-						<h4><span id="commentCount">@Model.Comments.Count() adet yorum</span></h4>
-					</div>
-					<div class="card-body">
-						<div id="comments">
-							@foreach (var comment in Model.Comments)
-							{
-								<div class="my-4 d-flex">
-									<img src="/images/@comment.AppUser.ProfilePicture" alt="" class="avatar rounded-circle float-start me-3">
-									<div>
+    <div class="col-lg-8">
+        <article class="app-card mb-4 overflow-hidden">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h3 fw-bold mb-3 text-dark">@Model.Title</h1>
 
-										<div class="mb-2 d-flex">
-											<h6 class="me-2">
-												<a href="/profile/@comment.AppUser.UserName">@comment.AppUser.FullName</a>
-											</h6>
-											<small>@comment.PublishedOn.ToString("d")</small>
-										</div>
-										<p>@comment.Text</p>
-									</div>
-								</div>
-							}
-						</div>
-						@if (User.Identity!.IsAuthenticated)
-						{
-							<hr class="my-4">
-							<div>
-								<h4 class="mb-3">Yorum EKle</h4>
-								<form action="/posts/AddComment" method="post">
-									<input type="hidden" id="PostId" name="PostId" value="@Model.PostId">
-									<div class="mb-3">
-										<label for="Text" class="form-label">Yorum</label>
-										<textarea name="Text" id="Text" rows="3" class="form-control"></textarea>
-									</div>
-									<div class="mb-3">
-										<button id="btnYorumKayit" type="submit" class="btn btn-primary">Kaydet</button>
-									</div>
-								</form>
-							</div>
-						}
-						else
-						{
-							<p>Yorum için uygulamaya giriş yapmanız gerekmektedir.</p>
-						}
+                @if (Model.Tags?.Any() == true)
+                {
+                    <div class="mb-3">
+                        @foreach (var tag in Model.Tags)
+                        {
+                            <a asp-controller="Posts" asp-action="Index" asp-route-tag="@tag.Url" class="badge bg-@(tag.Color ) bg-opacity-10 text-@(tag.Color ) text-decoration-none me-1 mb-1 px-3 py-2">@tag.Text</a>
+                        }
+                    </div>
+                }
 
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="col-lg-4">
+                <div class="rounded overflow-hidden mb-4 shadow-sm">
+                    <img id="mainPostImage" src="~/images/@Model.CoverImagePath" class="img-fluid w-100" alt="@Model.Title" style="max-height: 420px; object-fit: cover;">
+                </div>
+                @if (Model.Images?.Any() == true)
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var image in Model.Images)
+                        {
+                            var isActiveThumb = string.Equals(Model.CoverImagePath, image.ImagePath, StringComparison.OrdinalIgnoreCase);
+                            <button type="button"
+                                    class="btn btn-sm p-0 border rounded post-image-thumb @(isActiveThumb ? "border-primary" : "")"
+                                    data-image-src="@Url.Content($"~/images/{image.ImagePath}")"
+                                    style="width: 90px; height: 90px;">
+                                <img src="~/images/@image.ImagePath" class="rounded" style="width: 88px; height: 88px; object-fit: cover;" />
+                            </button>
+                        }
+                    </div>
+                }
 
-		<vc:tags-menu></vc:tags-menu>
-		<vc:new-posts></vc:new-posts>
+                <div class="d-flex flex-wrap gap-3 small text-muted mb-4">
+                    <span><i class="bi bi-calendar3 me-1"></i>@Model.PublishedOn.ToString("d MMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</span>
+                    @if (Model.AppUser != null)
+                    {
+                        <span>
+                            <i class="bi bi-person-circle me-1"></i>
+                            <a asp-controller="Users" asp-action="Profile" asp-route-username="@Model.AppUser.UserName" class="text-muted text-decoration-none">@Model.AppUser.FullName</a>
+                        </span>
+                    }
+                </div>
 
-	</div>
+                <hr class="my-4">
+
+                <div class="post-content">
+                    @Html.Raw(Model.Content)
+                </div>
+
+                <div class="app-card mt-5">
+                    <div class="card-header bg-white border-0 py-4 px-4">
+                        <h5 class="mb-0 fw-semibold text-dark">
+                            <i class="bi bi-chat-left-text text-primary me-2"></i><span id="commentCount">@Model.Comments.Count() adet yorum</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="comments">
+                            @foreach (var comment in Model.Comments)
+                            {
+                                <div class="d-flex gap-3 mb-4">
+                                    <img src="/images/@(comment.AppUser?.ProfilePicture ?? "default-avatar.png")" alt="" class="rounded-circle flex-shrink-0 avatar" onerror="this.src='https://ui-avatars.com/api/?name=@(Uri.EscapeDataString(comment.AppUser?.FullName ?? "U"))&size=48&background=6366f1&color=fff'">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <h6 class="mb-0 fw-semibold">
+                                                <a asp-controller="Users" asp-action="Profile" asp-route-username="@comment.AppUser?.UserName" class="text-dark text-decoration-none">@comment.AppUser?.FullName</a>
+                                            </h6>
+                                            <small class="text-muted">@comment.PublishedOn.ToString("d MMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</small>
+                                        </div>
+                                        <p class="mb-0 small">@comment.Text</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <hr class="my-4">
+                            <h6 class="fw-semibold mb-3 text-dark">Yorum Ekle</h6>
+                            <form id="commentForm">
+                                <input type="hidden" id="PostId" name="PostId" value="@Model.PostId">
+                                <div class="mb-3">
+                                    <label for="Text" class="form-label visually-hidden">Yorum</label>
+                                    <textarea name="Text" id="Text" rows="3" class="form-control" placeholder="Yorumunuzu yazın..." required></textarea>
+                                </div>
+                                <button id="btnYorumKayit" type="submit" class="btn btn-primary">Kaydet</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">Yorum yapmak için <a asp-controller="Account" asp-action="Login" class="text-primary text-decoration-none fw-medium">giriş yapın</a>.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+    <div class="col-lg-4">
+        <vc:tags-menu></vc:tags-menu>
+        <vc:new-posts></vc:new-posts>
+    </div>
 </div>
+
 @section Scripts {
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-	<script type="text/javascript">
-		$(document).ready(function () {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        document.querySelectorAll('.post-image-thumb').forEach(function (thumbButton) {
+            thumbButton.addEventListener('click', function () {
+                var mainImage = document.getElementById('mainPostImage');
+                if (!mainImage) {
+                    return;
+                }
 
-			$("#btnYorumKayit").click(function(){
-			$.ajax({
-			  type: 'POST',
-			  url: '@Url.Action("AddComment")',
-			  dataType: 'json',
-			  data: {
-				PostId: $("#PostId").val(),
-				UserName: $("#UserName").val(),
-				Text: $("#Text").val()
-			  },
-			  success: function (yorum) {
-				  console.log(yorum);
-					var date = new Date(yorum.publishedOn);
-				$("#comments").append(`
-					<div class="my-4 d-flex">
-								<img src="/images/${yorum.avatar}" alt="" class="avatar rounded-circle float-start me-3">
-								<div>
+                var imageSrc = this.getAttribute('data-image-src');
+                if (!imageSrc) {
+                    return;
+                }
 
-								<div class="mb-2 d-flex">
-									<h6 class="me-2">${yorum.username}</h6>
-									<small>${date.toLocaleDateString()}</small>
-								</div>
-								<p>${yorum.text}</p>
-								</div>
-						</div>
-				`);
-				$("#UserName").val('');
-				$("#Text").val('');
+                mainImage.setAttribute('src', imageSrc);
+                document.querySelectorAll('.post-image-thumb').forEach(function (btn) {
+                    btn.classList.remove('border-primary');
+                });
+                this.classList.add('border-primary');
+            });
+        });
 
-				var adet = parseInt($("#commentCount").text());
-				$("#commentCount").text(adet+1);
-			  }
-			});
-			return false;
-		  });
-
-		});
-
-	</script>
-
+        $(document).ready(function () {
+            $("#commentForm").on("submit", function (e) {
+                e.preventDefault();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("AddComment")',
+                    dataType: 'json',
+                    data: {
+                        postId: $("#PostId").val(),
+                        text: $("#Text").val()
+                    },
+                    success: function (yorum) {
+                        var date = new Date(yorum.publishedOn);
+                        $("#comments").append(`
+                            <div class="d-flex gap-3 mb-4">
+                                <img src="/images/${yorum.avatar || 'default-avatar.png'}" alt="" class="rounded-circle flex-shrink-0 avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&size=48&background=6366f1&color=fff'">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h6 class="mb-0 fw-semibold">${yorum.userName}</h6>
+                                        <small class="text-muted">${date.toLocaleDateString('tr-TR')}</small>
+                                    </div>
+                                    <p class="mb-0 small">${yorum.text}</p>
+                                </div>
+                            </div>
+                        `);
+                        $("#Text").val('');
+                        var adet = parseInt($("#commentCount").text());
+                        $("#commentCount").text((adet + 1) + " adet yorum");
+                    }
+                });
+            });
+        });
+    </script>
 }

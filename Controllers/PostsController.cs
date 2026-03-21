@@ -1,15 +1,11 @@
-﻿using Google.Apis.Admin.Directory.directory_v1.Data;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using PortfolioApp.Data.Data.Abstract;
 using PortfolioApp.Data.Models;
 using PortfolioApp.ViewModels;
-using System.Collections.Immutable;
 using System.Security.Claims;
-
 
 namespace PortfolioApp.Controllers
 {
@@ -18,17 +14,23 @@ namespace PortfolioApp.Controllers
         private readonly IPostRepository _postRepository;
         private readonly ICommentRepository _commentRepository;
         private readonly ITagRepository _tagRepository;
-        private readonly IWebHostEnvironment _env;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly IUserRepository _userRepository;
+        private readonly IPostManagementService _postManagementService;
 
-        public PostsController(IPostRepository postRepository, ICommentRepository commentRepository, ITagRepository tagRepository,IWebHostEnvironment env,UserManager<AppUser> userManager)
+        public PostsController(
+            IPostRepository postRepository,
+            ICommentRepository commentRepository,
+            ITagRepository tagRepository,
+            IUserRepository userRepository,
+            IPostManagementService postManagementService)
         {
             _postRepository = postRepository;
             _commentRepository = commentRepository;
             _tagRepository = tagRepository;
-            _env = env;
-            _userManager = userManager;
+            _userRepository = userRepository;
+            _postManagementService = postManagementService;
         }
+
         public async Task<IActionResult> Index(string tag)
         {
             var posts = _postRepository.Posts.Where(i => i.IsActive);
@@ -49,17 +51,19 @@ namespace PortfolioApp.Controllers
                 .Posts
                 .Include(x =>x.AppUser)
                 .Include(x =>x.Tags)
+                .Include(x => x.Images)
                 .Include(x => x.Comments)
                 .ThenInclude(x => x.AppUser)
                 .FirstOrDefaultAsync(p => p.Url == url)
                 );
         }
 
+        [Authorize]
         public async Task<JsonResult> AddComment(int postId, string text)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var userName = User.FindFirstValue(ClaimTypes.Name);
-            var user =  await _userManager.FindByIdAsync(userId);
+            var user = await _userRepository.Users.FirstOrDefaultAsync(x => x.Id == userId);
             var avatar = user?.ProfilePicture;
 
             var entity = new Comment 
@@ -80,18 +84,34 @@ namespace PortfolioApp.Controllers
                 entity.PublishedOn
             });
         }
+
+        [Authorize]
         public IActionResult Create()
         {
             return View();
         }
 
+        [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PostCreateViewModel model)
         {
+            var selectedFiles = model.ImageFiles?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
+            if (selectedFiles.Count > 1 && !model.CoverIndex.HasValue)
+            {
+                ModelState.AddModelError(nameof(model.CoverIndex), "Birden fazla görsel yüklediğinizde kapak görselini seçmelisiniz.");
+            }
+
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Forbid();
+            }
 
             var post = new Post
             {
@@ -99,19 +119,12 @@ namespace PortfolioApp.Controllers
                 Description = model.Description,
                 Content = model.Content,
                 Url = model.Url,
-                CoverImagePath = model.CoverImagePath,
-                AppUserId = userId!,
+                AppUserId = userId,
                 PublishedOn = DateTime.Now,
                 IsActive = model.IsActive
             };
 
-            
-                var newFileName = await SaveImageAsync(model.ImageFile);
-                post.CoverImagePath = newFileName;
-            
-
-            _postRepository.CreatePost(post);
-
+            await _postManagementService.CreateAsync(post, selectedFiles, model.CoverIndex);
             return RedirectToAction("Index");
         }
 
@@ -119,11 +132,11 @@ namespace PortfolioApp.Controllers
         public async Task<IActionResult> List()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
-            var role = User.FindFirstValue(ClaimTypes.Role);
+            var isAdmin = User.IsInRole("Admin");
 
             var posts = _postRepository.Posts;
 
-            if (string.IsNullOrEmpty(role))
+            if (!isAdmin)
             {
                 posts = posts.Where(x => x.AppUserId == userId);
             }
@@ -131,26 +144,24 @@ namespace PortfolioApp.Controllers
             return View(await posts.ToListAsync());
         }
 
-        public IActionResult Edit (int? id)
+        [Authorize]
+        public async Task<IActionResult> Edit (int? id)
         {
             if(id == null)
             {
                 return NotFound();
             }
 
-            var post =
-                _postRepository
-                .Posts
-                .Include(x => x.Tags)
-                .FirstOrDefault(x => x.PostId == id);
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            var isAdmin = User.IsInRole("Admin");
+            var post = await _postManagementService.GetPostForEditAsync(id.Value, currentUserId, isAdmin);
 
             if(post == null)
             {
-                return NotFound();
+                return Forbid();
             }
 
-            ViewBag.Tags = _tagRepository.Tags.ToList();
-            return View(new PostCreateViewModel
+            var model = new PostCreateViewModel
             {
                 PostId = post.PostId,
                 Title = post.Title,
@@ -159,38 +170,79 @@ namespace PortfolioApp.Controllers
                 Content = post.Content,
                 IsActive = post.IsActive,
                 CoverImagePath = post.CoverImagePath,
-                Tags = post.Tags
+                Tags = post.Tags,
+                ExistingImagePaths = post.Images.Select(i => i.ImagePath).ToList(),
+                SelectedCoverImagePath = post.CoverImagePath
+            };
 
-            });
+            if (!string.IsNullOrWhiteSpace(post.CoverImagePath) && !model.ExistingImagePaths.Contains(post.CoverImagePath))
+            {
+                model.ExistingImagePaths.Insert(0, post.CoverImagePath);
+            }
+
+            ViewBag.Tags = _tagRepository.Tags.ToList();
+            return View(model);
         }
 
         [Authorize]
         [HttpPost]
-        public IActionResult Edit(PostCreateViewModel model, int[] tagIds)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(PostCreateViewModel model, int[] tagIds)
         {
+            var selectedFiles = model.ImageFiles?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
+            if (selectedFiles.Count > 1 && !model.CoverIndex.HasValue)
+            {
+                ModelState.AddModelError(nameof(model.CoverIndex), "Birden fazla yeni görsel yüklediğinizde kapak görselini seçmelisiniz.");
+            }
+
             if (ModelState.IsValid)
             {
-                var entityUpdate = new Post
+                var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+                var isAdmin = User.IsInRole("Admin");
+
+                var post = new Post
                 {
                     PostId = model.PostId,
                     Title = model.Title,
                     Description = model.Description,
                     Url = model.Url,
                     Content = model.Content,
-                    CoverImagePath = model.CoverImagePath,
                     IsActive = model.IsActive
                 };
 
-                if (User.FindFirstValue(ClaimTypes.Role) == "Admin")
+                var updated = await _postManagementService.UpdateAsync(
+                    post,
+                    tagIds,
+                    currentUserId,
+                    isAdmin,
+                    selectedFiles,
+                    model.CoverIndex,
+                    model.SelectedCoverImagePath);
+                if (!updated)
                 {
-                    entityUpdate.IsActive = model.IsActive;
+                    return Forbid();
                 }
 
-                _postRepository.EditPost(entityUpdate, tagIds);
                 return RedirectToAction("List");
             }
             ViewBag.Tags = _tagRepository.Tags.ToList();
             return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            var isAdmin = User.IsInRole("Admin");
+            var deleted = await _postManagementService.DeleteAsync(id, currentUserId, isAdmin);
+            if (!deleted)
+            {
+                return Forbid();
+            }
+
+            return RedirectToAction("List");
         }
 
         public IActionResult CreateTag()
@@ -198,7 +250,7 @@ namespace PortfolioApp.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> CreateTag(TagViewModel model)
+        public IActionResult CreateTag(TagViewModel model)
         {
             if (ModelState.IsValid)
             {
@@ -216,21 +268,6 @@ namespace PortfolioApp.Controllers
 
             return View(model);
 
-        }
-
-        private async Task<string> SaveImageAsync(IFormFile file)
-        {
-            var uploadsFolder = Path.Combine(_env.WebRootPath, "images");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var ext = Path.GetExtension(file.FileName);
-            var fileName = $"{Guid.NewGuid()}{ext}";
-            var path = Path.Combine(uploadsFolder, fileName);
-
-            await using var stream = new FileStream(path, FileMode.Create);
-            await file.CopyToAsync(stream);
-
-            return fileName;
         }
     }
 }
