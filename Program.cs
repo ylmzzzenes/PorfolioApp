@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApp.Data.Data.Abstract;
+using PortfolioApp.Data.Data.Concrete;
 using PortfolioApp.Data.Data.Concrete.EfCore;
 using PortfolioApp.Data.Models;
 
@@ -56,6 +57,11 @@ namespace PortfolioApp
             builder.Services.AddScoped<ICommentRepository, EfCommentRepository>();
             builder.Services.AddScoped<ITagRepository, EfTagRepository>();
             builder.Services.AddScoped<IUserRepository, EfUserRepository>();
+            builder.Services.AddScoped<ISearchRepository<AppUser>, EfUserSearchRepository>();
+            builder.Services.AddScoped<ISearchRepository<Post>, EfPostSearchRepository>();
+            builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+            builder.Services.AddScoped<IPostManagementService, PostManagementService>();
+
             var app = builder.Build();
         
             if (!app.Environment.IsDevelopment())
@@ -88,7 +94,52 @@ namespace PortfolioApp
                 pattern:"{controller=Home}/{action=Index}/{id?}"
                 );
 
+            SeedIdentityData(app).GetAwaiter().GetResult();
             app.Run();
+        }
+
+        private static async Task SeedIdentityData(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+            string[] roles = ["Admin", "User"];
+            foreach (var role in roles)
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new AppRole { Name = role });
+                }
+            }
+
+            const string adminEmail = "defaultAdmin52@gmail.com";
+            const string adminPassword = "1020Enes,";
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+            if (adminUser == null)
+            {
+                adminUser = new AppUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    EmailConfirmed = true,
+                    FullName = "Default Admin"
+                };
+
+                var createResult = await userManager.CreateAsync(adminUser, adminPassword);
+                if (createResult.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+
+                return;
+            }
+
+            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
+            }
         }
     }
 }

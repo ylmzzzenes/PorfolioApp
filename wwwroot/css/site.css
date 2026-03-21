@@ -1,29 +1,383 @@
+/* ===== Design System ===== */
+:root {
+  --app-primary: #6366f1;
+  --app-primary-dark: #4f46e5;
+  --app-primary-light: #818cf8;
+  --app-accent: #22d3ee;
+  --app-dark: #1e1b4b;
+  --app-dark-soft: #312e81;
+  --app-card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --app-card-shadow-hover: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+  --app-radius: 0.75rem;
+  --app-radius-lg: 1rem;
+  --app-transition: 0.2s ease;
+}
+
+* {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 html {
   font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
 body {
-  margin-bottom: 60px;
+  margin-bottom: 0;
+  color: #334155;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
+/* ===== Navbar ===== */
+.app-navbar {
+  background: linear-gradient(135deg, var(--app-dark) 0%, var(--app-dark-soft) 50%, var(--app-primary-dark) 100%) !important;
+  box-shadow: 0 4px 14px 0 rgb(0 0 0 / 0.15);
+  padding: 0.75rem 0;
+}
+
+.app-navbar .navbar-brand {
+  color: #fff !important;
+  transition: transform var(--app-transition);
+}
+
+.app-navbar .navbar-brand:hover {
+  transform: scale(1.02);
+}
+
+.app-brand-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0.5rem;
+  transition: all var(--app-transition);
+}
+
+.app-navbar .nav-link:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.app-navbar .nav-link.active {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Search bar */
+.app-search-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  min-width: 180px;
+}
+
+.app-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #fff !important;
+  padding: 0.4rem 0.75rem !important;
+}
+
+.app-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.app-search-input:focus {
+  box-shadow: none !important;
+}
+
+.app-search-btn {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  padding: 0.4rem 0.6rem !important;
+  transition: color var(--app-transition);
+}
+
+.app-search-btn:hover {
+  color: #fff !important;
+}
+
+/* ===== Cards ===== */
+.app-card {
+  background: #fff;
+  border: none;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-card-shadow);
+  transition: all var(--app-transition);
+  overflow: hidden;
+}
+
+.app-card:hover {
+  box-shadow: var(--app-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.app-card .card-header {
+  border-bottom: 1px solid #eef2ff !important;
+}
+
+.app-card-interactive {
+  cursor: pointer;
+}
+
+.app-card-interactive:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--app-card-shadow-hover);
+}
+
+/* ===== Buttons ===== */
+.btn-primary {
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%) !important;
+  border: none !important;
+  font-weight: 600;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: all var(--app-transition);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.btn-outline-secondary {
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.btn-outline-secondary:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+/* ===== Alert ===== */
+.app-alert {
+  border-radius: 0;
+  margin-bottom: 0;
+}
+
+/* ===== Footer ===== */
+.app-footer {
+  background: linear-gradient(135deg, var(--app-dark) 0%, var(--app-dark-soft) 100%);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 1.25rem 0;
+  margin-top: auto;
+}
+
+.app-footer-text {
+  font-size: 0.875rem;
+}
+
+.app-footer-link {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color var(--app-transition);
+}
+
+.app-footer-link:hover {
+  color: #fff;
+}
+
+/* ===== Avatar ===== */
 .avatar {
-    width: 50px;
-    height: 50px;
-    object-fit: cover;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
 }
 
+/* ===== Post content ===== */
+.post-content {
+  line-height: 1.75;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--app-radius);
+}
+
+/* ===== Form focus ===== */
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--app-primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.2);
+}
+
+/* ===== Hero section ===== */
+.app-hero {
+  background: linear-gradient(135deg, var(--app-dark) 0%, var(--app-primary-dark) 100%);
+  border-radius: var(--app-radius-lg);
+  padding: 3rem 2rem;
+  color: #fff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 60%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.app-hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.app-hero .lead {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+}
+
+/* ===== Feature cards ===== */
+.app-feature-card {
+  background: #fff;
+  border: none;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-card-shadow);
+  padding: 1.75rem;
+  height: 100%;
+  transition: all var(--app-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.app-feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--app-primary), var(--app-accent));
+  opacity: 0;
+  transition: opacity var(--app-transition);
+}
+
+.app-feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--app-card-shadow-hover);
+}
+
+.app-feature-card:hover::before {
+  opacity: 1;
+}
+
+.app-feature-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+/* ===== Article cards ===== */
+.app-article-card {
+  border-radius: var(--app-radius);
+}
+
+.app-article-card a.text-dark:hover {
+  color: var(--app-primary) !important;
+}
+
+/* Post list card - no hover transform to prevent image flickering */
+.app-posts-card:hover {
+  transform: none;
+}
+
+/* Post thumbnails - disable transitions to prevent flickering */
+.app-posts-card img {
+  transition: none;
+}
+
+/* Sidebar list hover */
+.app-card .list-group-item-action:hover {
+  background: rgba(99, 102, 241, 0.06);
+}
+
+.app-card .list-group-item-action {
+  transition: background var(--app-transition);
+}
+
+/* Profile/Search list items */
+.list-group-item.border-bottom:last-child {
+  border-bottom: none !important;
+}
+
+/* File upload area */
+.file-upload-area {
+  transition: all var(--app-transition);
+}
+
+.file-upload-area:hover {
+  background: rgba(99, 102, 241, 0.05) !important;
+  border-color: var(--app-primary-light) !important;
+}
+
+.file-upload-area label {
+  cursor: pointer;
+}
+
+/* Soft validation style */
+.app-card .alert-danger {
+  background: #fff5f5;
+  color: #9f1239;
+  border-color: #fecdd3;
+}
+
+/* Table experience */
+.table tbody tr {
+  transition: background-color var(--app-transition);
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Responsive post rows */
+.app-post-thumb {
+  width: 160px;
+}
+
+@media (max-width: 575.98px) {
+  .app-post-thumb {
+    width: 100%;
+  }
+
+  .app-post-thumb img {
+    height: 180px !important;
+  }
+
+  .app-card:hover {
+    transform: none;
+  }
+}

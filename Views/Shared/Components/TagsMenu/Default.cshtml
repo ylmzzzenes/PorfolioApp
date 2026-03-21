@@ -1,18 +1,23 @@
-﻿@model List<Tag>
-<div class="card mb-3">
-	<div class="card-header">
-		<h5 class="card-title mb-0">Tags</h5>
-	</div>
-	<div class="card-body">
-		<ul class="list-inline d-flex flex-wrap gap-2">
-			@foreach (var tag in Model)
-			{
-				<li class="list-inline-item">
-					<a href="/posts/tags/@tag.Url" class="btn btn-outline-secondary btn-sm">@tag.Text</a>
-
-				</li>
-			}
-
-		</ul>
-	</div>
+@model List<Tag>
+<div class="app-card mb-4">
+    <div class="card-header bg-white border-0 py-4 px-4">
+        <h5 class="mb-0 fw-semibold text-dark">
+            <i class="bi bi-tags text-primary me-2"></i>Etiketler
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        @if (Model?.Any() == true)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var tag in Model)
+                {
+                    <a asp-controller="Posts" asp-action="Index" asp-route-tag="@tag.Url" class="btn btn-outline-primary btn-sm text-decoration-none">@tag.Text</a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted small mb-0">Henüz etiket yok.</p>
+        }
+    </div>
 </div>
