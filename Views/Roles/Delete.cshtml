@@ -1,0 +1,22 @@
+@model AppRole
+@{
+    ViewData["Title"] = "Rol Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="app-card">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h4 fw-bold text-dark mb-3">Rol Sil</h1>
+                <p class="text-muted mb-4">
+                    <strong>@Model.Name</strong> rolünü silmek istediğinize emin misiniz?
+                </p>
+                <form asp-action="DeleteConfirmed" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

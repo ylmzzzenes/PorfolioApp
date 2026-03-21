@@ -1,11 +1,37 @@
-﻿@model AppRole
-<h2>Create Role</h2>
-<hr>
-<form asp-action="Create" method="post">
-	<div asp-validation-summary="All" class="text-danger"></div>
-	<div class="mb-3">
-		<label asp-for="Name"></label>
-		<input asp-for="Name" class="form-control">
-	</div>
-	 <button type="submit" class="btn btn-primary">Kaydet</button>
-</form>
+@model AppRole
+@{
+    ViewData["Title"] = "Yeni Rol";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="app-card">
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="app-feature-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <div>
+                        <h1 class="h4 fw-bold text-dark mb-1">Yeni Rol Oluştur</h1>
+                        <p class="text-muted small mb-0">Sistem rolleri tanımlayın</p>
+                    </div>
+                </div>
+
+                <form asp-action="Create" method="post">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    }
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label fw-medium"></label>
+                        <input asp-for="Name" class="form-control form-control-lg" placeholder="Rol adı">
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg me-1"></i>Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
