@@ -1,70 +1,121 @@
-﻿@model EditViewModel
-<h2>Edit Users</h2>
-<hr>
-<form asp-action="Edit" method="post" enctype="multipart/form-data">
-	<div asp-validation-summary="All" class="text-danger"></div>
-	<input name="Id" type="hidden" value="@Model.Id">
-		<div class="mb-3">
-			<label asp-for="FullName"></label>
-			<input asp-for="FullName" class="form-control">
-		</div>
-		<div class="mb-3">
-			<label asp-for="Email"></label>
-			<input asp-for="Email" class="form-control">
-		</div>
-			<div style="margin-top:10px">
-				@if (!string.IsNullOrEmpty(Model.ExistingProfilePicture))
-				{
-					<img src="~/images/@Model.ExistingProfilePicture" width="120" />
-				}
-				else
-				{
-					<span>Henüz profil fotoğrafı yok</span>
-				}
-			</div>
+@model EditViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
 
-			<div style="margin-top:10px">
-				<label>Yeni Fotoğraf</label>
-			<input asp-for="ProfilImage" type="file" class="form-control" />
-			</div>
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
+            <input asp-for="Id" type="hidden">
 
-			<button type="submit" class="btn btn-primary" style="margin-top:10px">
-				Kaydet
-			</button>
+            <div class="app-card mb-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="app-feature-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-person-gear"></i>
+                        </div>
+                        <div>
+                            <h1 class="h4 fw-bold text-dark mb-1">Profil Bilgileri</h1>
+                            <p class="text-muted small mb-0">Kullanıcı bilgilerini güncelleyin</p>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="FullName" class="form-label fw-medium">Ad Soyad</label>
+                        <input asp-for="FullName" class="form-control form-control-lg" placeholder="Ad Soyad">
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Email" class="form-label fw-medium">E-posta</label>
+                        <input asp-for="Email" class="form-control form-control-lg" placeholder="ornek@email.com">
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium d-block">Mevcut Profil Fotoğrafı</label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingProfilePicture))
+                        {
+                            <div class="mt-2">
+                                <img src="~/images/@Model.ExistingProfilePicture" class="rounded shadow-sm" alt="Profil" style="width: 120px; height: 120px; object-fit: cover;">
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0 mt-2">Henüz profil fotoğrafı yok</p>
+                        }
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label fw-medium">Yeni Profil Fotoğrafı</label>
+                        <div class="file-upload-area mt-2 p-4 rounded border border-2 border-dashed bg-light text-center">
+                            <input asp-for="ProfilImage" type="file" accept="image/*" class="form-control d-none" id="profilImage">
+                            <label for="profilImage" class="mb-0 d-block">
+                                <i class="bi bi-cloud-arrow-up fs-1 text-muted"></i>
+                                <p class="mb-0 mt-2 text-muted small">Dosya seçmek için tıklayın</p>
+                                <span class="text-primary small" id="fileName">Dosya seçilmedi</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-		<div class="card-body">
-			<div class="card">
-				<div class="card-header">Parola Güncelle</div>
-				<div class="mb-3">
-					<label asp-for="Password"></label>
-					<input asp-for="Password" class="form-control">
-				</div>
-				<div class="mb-3">
-					<label asp-for="ConfirmPassword"></label>
-					<input asp-for="ConfirmPassword" class="form-control">
-				</div>
-			</div>
-		</div>
-		<div class="card">
-			<div class="card-header">Roles</div>
-			<div class="card-body">
-				@foreach(var role in ViewBag.Roles)
-				{
-					<div class="form-check">
-						<input type="checkbox"
-							class="form-check-input" 
-							name="SelectedRoles"
-							value="@role"
-							id="@role"
-							@if(Model.SelectedRoles != null)
-							{
-								@(Model.SelectedRoles.Any(i => i == role) ? "checked" : "")
-							}
-						>
-						<label for="@role" class="form-check-label">@role</label>	
-					</div>
-				}
-			</div>
-		</div>
-		<button type="submit" class="btn btn-primary">Kaydet</button>
-</form>
+            <div class="app-card mb-4">
+                <div class="card-header bg-white border-0 py-4 px-4 px-lg-5">
+                    <h5 class="mb-0 fw-semibold text-dark">
+                        <i class="bi bi-key text-primary me-2"></i>Parola Güncelle
+                    </h5>
+                </div>
+                <div class="card-body p-4 p-lg-5">
+                    <div class="mb-3">
+                        <label for="Password" class="form-label fw-medium">Yeni Parola</label>
+                        <input asp-for="Password" class="form-control form-control-lg" placeholder="Boş bırakılırsa değişmez">
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label for="ConfirmPassword" class="form-label fw-medium">Parola Tekrar</label>
+                        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Parolayı tekrar girin">
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="app-card mb-4">
+                    <div class="card-header bg-white border-0 py-4 px-4 px-lg-5">
+                        <h5 class="mb-0 fw-semibold text-dark">
+                            <i class="bi bi-shield-check text-primary me-2"></i>Roller
+                        </h5>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        @foreach (var role in ViewBag.Roles)
+                        {
+                            <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" name="SelectedRoles" value="@role" id="role_@role"
+                                       @(Model.SelectedRoles != null && Model.SelectedRoles.Any(i => i == role) ? "checked" : "")>
+                                <label for="role_@role" class="form-check-label">@role</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg me-1"></i>Değişiklikleri Kaydet
+                </button>
+                <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-lg">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('profilImage').addEventListener('change', function() {
+            var fileName = this.files[0] ? this.files[0].name : 'Dosya seçilmedi';
+            document.getElementById('fileName').textContent = fileName;
+        });
+    </script>
+}
