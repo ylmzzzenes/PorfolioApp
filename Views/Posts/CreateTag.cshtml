@@ -1,44 +1,55 @@
-﻿@model TagViewModel
+@model TagViewModel
+@{
+    ViewData["Title"] = "Etiket Oluştur";
+}
 
-<div class="row">
-    <div class="col-12">
-        <div class="bg-white p-4">
-            <h1>Tag Create</h1>
-
-            <form asp-action="CreateTag" method="post">
-                <div asp-validation-summary="All" class="text-danger"></div>
-
-                <div class="mb-3">
-                    <label asp-for="Text" class="form-label"></label>
-                    <input asp-for="Text" class="form-control" />
-                    <span asp-validation-for="Text" class="text-danger"></span>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="app-card">
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="app-feature-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-tag"></i>
+                    </div>
+                    <div>
+                        <h1 class="h4 fw-bold text-dark mb-1">Yeni Etiket Oluştur</h1>
+                        <p class="text-muted small mb-0">Postlarınızı kategorize edin</p>
+                    </div>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="Url" class="form-label"></label>
-                    <input asp-for="Url" class="form-control" />
-                    <span asp-validation-for="Url" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Color</label>
-
-                    @foreach (var color in Enum.GetValues(typeof(TagColors)).Cast<TagColors>())
+                <form asp-action="CreateTag" method="post">
+                    @if (!ViewData.ModelState.IsValid)
                     {
-                        <div class="form-check">
-                            <input class="form-check-input"
-                                   type="radio"
-                                   asp-for="Color"
-                                   value="@color" />
-                            <label class="form-check-label">@color</label>
-                        </div>
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
                     }
-
-                    <span asp-validation-for="Color" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Create Tag</button>
-            </form>
+                    <div class="mb-3">
+                        <label asp-for="Text" class="form-label fw-medium">Etiket Adı</label>
+                        <input asp-for="Text" class="form-control form-control-lg" placeholder="Etiket adı">
+                        <span asp-validation-for="Text" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Url" class="form-label fw-medium">URL</label>
+                        <input asp-for="Url" class="form-control form-control-lg" placeholder="url-slug">
+                        <span asp-validation-for="Url" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Renk</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            @foreach (var color in Enum.GetValues(typeof(TagColors)).Cast<TagColors>())
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Color" value="@color" id="color_@color">
+                                    <label class="form-check-label" for="color_@color">@color</label>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="Color" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg me-1"></i>Etiket Oluştur
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

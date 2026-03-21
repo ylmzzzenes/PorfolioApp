@@ -1,39 +1,71 @@
-﻿@model PostsViewModel
+@model PostsViewModel
+@{
+    var tagParam = ViewContext.RouteData.Values["tag"]?.ToString();
+    ViewData["Title"] = string.IsNullOrEmpty(tagParam) ? "Postlar" : "Etiket: " + tagParam;
+}
+
 <div class="row">
-	<div class="col-lg-8">
-		<div class="bg-white p-4">
-			<h1 class="h4 mb-4">Popular Posts</h1>
-			@foreach (var post in Model.Posts)
-			{
-				<div class="card bg-transparent border-0 mb-3">
-					<div class="row">
-						<div class="col-4">
-							<img src="~/Images/@post.CoverImagePath" class="img-fluid rounded" alt="">
-						</div>
-						<div class="col-8">
-							<h5>
-								<a href="/posts/details/@post.Url" class="btn-link fw-bold">@post.Title</a>
-								<p>@post.Description</p>
-							</h5>
-						</div>
-					</div>
-				</div>
-				<hr class="my-3">
-			}
-			<nav>
-				<ul class="pagination">
-					<li class="page-item"><a href="" class="page-link">1</a></li>
-					<li class="page-item"><a href="" class="page-link">2</a></li>
-					<li class="page-item"><a href="" class="page-link">3</a></li>
-				</ul>
-			</nav>
+    <div class="col-lg-8">
+        <div class="app-card app-posts-card mb-4">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h4 fw-bold mb-2 text-dark">Popüler Postlar</h1>
+                @if (!string.IsNullOrEmpty(tagParam))
+                {
+                    <div class="mb-4">
+                        <span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis px-3 py-2">
+                            <i class="bi bi-tag me-1"></i>@tagParam
+                        </span>
+                    </div>
+                }
 
-		</div>
-	</div>
-	<div class="col-lg-4">
+                @if (Model.Posts?.Any() == true)
+                {
+                    @foreach (var post in Model.Posts)
+                    {
+                        <article class="app-article-card app-post-row d-flex flex-column flex-sm-row gap-3 mb-4 pb-4 border-bottom">
+                            <div class="flex-shrink-0 rounded overflow-hidden app-post-thumb">
+                                <a asp-controller="Posts" asp-action="Details" asp-route-url="@post.Url" class="text-decoration-none d-block">
+                                    <img src="~/images/@post.CoverImagePath" class="img-fluid w-100" alt="@post.Title" style="height: 110px; object-fit: cover;">
+                                </a>
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <h5 class="h6 fw-semibold mb-2">
+                                    <a asp-controller="Posts" asp-action="Details" asp-route-url="@post.Url" class="text-dark text-decoration-none stretched-link">
+                                        @post.Title
+                                    </a>
+                                </h5>
+                                <p class="text-muted small mb-2">@(post.Description != null && post.Description.Length > 120 ? post.Description.Substring(0, 120) + "…" : post.Description)</p>
+                                <div class="d-flex flex-wrap gap-3 small text-muted">
+                                    <span><i class="bi bi-calendar3 me-1"></i>@post.PublishedOn.ToString("d MMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</span>
+                                    @if (post.AppUser != null)
+                                    {
+                                        <span>
+                                            <i class="bi bi-person me-1"></i>
+                                            <a asp-controller="Users" asp-action="Profile" asp-route-username="@post.AppUser.UserName" class="text-muted text-decoration-none">@post.AppUser.FullName</a>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
 
-		<vc:tags-menu></vc:tags-menu>
-		<vc:new-posts></vc:new-posts>
-
-	</div>
+                    <nav aria-label="Sayfa navigasyonu" class="mt-4">
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <li class="page-item disabled"><span class="page-link">1</span></li>
+                            <li class="page-item disabled"><span class="page-link">2</span></li>
+                            <li class="page-item disabled"><span class="page-link">3</span></li>
+                        </ul>
+                    </nav>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Henüz post bulunmuyor.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <vc:tags-menu></vc:tags-menu>
+        <vc:new-posts></vc:new-posts>
+    </div>
 </div>
