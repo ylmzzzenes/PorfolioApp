@@ -1,20 +1,25 @@
-﻿@model List<Post>
-
-<div class="card mb-2">
-	<div class="card-header">
-		<h5 class="card-title mb-0">New Posts</h5>
-	</div>
-	<div class="card-body">
-		@foreach (var post in Model)
-		{
-			<div class="mb-3">
-				<h6 class="mb-0">
-					<a href="/posts/details/@post.Url">
-						@post.Title
-					</a>
-				</h6>
-			</div>
-
-		}
-	</div>
+@model List<Post>
+<div class="app-card mb-4">
+    <div class="card-header bg-white border-0 py-4 px-4">
+        <h5 class="mb-0 fw-semibold text-dark">
+            <i class="bi bi-clock-history text-primary me-2"></i>Son Postlar
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model?.Any() == true)
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var post in Model)
+                {
+                    <a asp-controller="Posts" asp-action="Details" asp-route-url="@post.Url" class="list-group-item list-group-item-action border-0 px-4 py-3 text-decoration-none text-dark">
+                        @post.Title
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted small mb-0 p-4">Henüz post yok.</p>
+        }
+    </div>
 </div>
