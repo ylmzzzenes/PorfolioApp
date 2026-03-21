@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PortfolioApp.Data.Data.Abstract;
 using PortfolioApp.Data.Models;
@@ -19,6 +20,7 @@ namespace PortfolioApp.Controllers
             _emailSender = emailSender;
             _signInManager = signInManager;
         }
+        [Authorize(Roles = "Admin")]
         public IActionResult Index()
         {
             return View();
@@ -46,6 +48,11 @@ namespace PortfolioApp.Controllers
 
                 if (result.Succeeded)
                 {
+                    if (await _userManager.IsInRoleAsync(user, "User") == false)
+                    {
+                        await _userManager.AddToRoleAsync(user, "User");
+                    }
+
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     var url = Url.Action("ConfirmEmail", "Account", new { Id = user.Id, token = token }, protocol: Request.Scheme);
 

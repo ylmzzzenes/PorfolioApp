@@ -1,29 +1,54 @@
-﻿@model RegisterViewModel
+@model RegisterViewModel
 @{
-	ViewData["Title"] = "Register";
+    ViewData["Title"] = "Kayıt";
 }
-<form asp-action="Register" method="post">
-    <div asp-validation-summary="All"></div>
-    <div class="mb-3">
-        <label asp-for="UserName"></label>
-        <input asp-for="UserName" class="form-control">
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="app-card">
+            <div class="card-body p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="app-feature-icon bg-success bg-opacity-10 text-success mx-auto mb-3">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <h1 class="h4 fw-bold text-dark">Kayıt Ol</h1>
+                    <p class="text-muted small mb-0">Yeni hesap oluşturun</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    }
+                    <div class="mb-3">
+                        <label asp-for="UserName" class="form-label fw-medium">Kullanıcı Adı</label>
+                        <input asp-for="UserName" class="form-control form-control-lg" placeholder="kullaniciadi">
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-medium"></label>
+                        <input asp-for="FullName" class="form-control form-control-lg" placeholder="Ad Soyad">
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-medium">E-posta</label>
+                        <input asp-for="Email" class="form-control form-control-lg" placeholder="ornek@email.com">
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                        <div class="form-text">E-posta adresinizi asla başkalarıyla paylaşmayacağız.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-medium">Parola</label>
+                        <input asp-for="Password" class="form-control form-control-lg" placeholder="••••••••">
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label fw-medium">Parola Tekrar</label>
+                        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="••••••••">
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Kayıt Ol</button>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="FullName"></label>
-        <input asp-for="FullName" class="form-control">
-    </div>
-    <div class="mb-3">
-        <label asp-for="Email" ></label>
-        <input asp-for="Email" class="form-control">
-        <div id="emailHelp" class="form-text">E-posta adresinizi asla başkalarıyla paylaşmayacağız.</div>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Password"></label>
-        <input asp-for="Password" class="form-control">
-    </div>
-    <div class="mb-3">
-        <label asp-for="ConfirmPassword"></label>
-        <input asp-for="ConfirmPassword" class="form-control">
-    </div>
-    <button type="submit" class="btn btn-primary">Submit</button>
-</form>
+</div>
