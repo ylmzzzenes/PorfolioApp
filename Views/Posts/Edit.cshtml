@@ -1,70 +1,159 @@
-﻿@model PostCreateViewModel
-<form action="Edit" method="post">
-	<div class="row">
-		<div class="col-9">
-			<div class="bg-white p-4">
-				<h1>Post Edit</h1>
-				<div asp-validation-summary="All" class="text-danger"></div>
-				<input type="hidden" asp-for="PostId">
-				<div class="mb-3">
-					<label asp-for="Title" class="form-label"></label>
-					<input asp-for="Title" class="form-control">
-					<span asp-validation-for="Title" class="text-danger"></span>
-				</div>
-				<div class="mb-3">
-					<label asp-for="Description" class="form-label"></label>
-					<input asp-for="Description" class="form-control">
-					<span asp-validation-for="Description" class="text-danger"></span>
-				</div>
-				<div class="mb-3">
-					<label asp-for="Url" class="form-label"></label>
-					<input asp-for="Url" class="form-control">
-					<span asp-validation-for="Url" class="text-danger"></span>
-				</div>
-				<div class="mb-3">
-					<label asp-for="Content" class="form-label"></label>
-					<textarea asp-for="Content" class="form-control"></textarea>
-					<span asp-validation-for="Content" class="text-danger"></span>
-				</div>
-				@if (User.FindFirstValue(ClaimTypes.Role) == "Admin")
-				{
-					<div class="form-check mb-3">
-						<input asp-for="IsActive" class="form-check-input">
-						<label asp-for="IsActive" class="form-check-label"></label>
-					</div>
-				}
-				<button type="submit" class="btn btn-primary">Kaydet</button>
-			</div>
-		</div>
-		<div class="col-3">
-			<div class="bg-white p-4">
-				@foreach (var tag in ViewBag.Tags)
-				{
-					<div class="form-check">
-						<input class="form-check-input"
-							   name="tagIds"
-							   type="checkbox"
-							   value="@tag.TagId"
-							   id="tag_@tag.TagId"
-						@(Model.Tags.Any(i => i.TagId == tag.TagId) ? "checked" : "")>
-						<label class="form-check-label" for="tag_@tag.TagId">
-							@tag.Text
-						</label>
-					</div>
-				}
-			</div>
-		</div>
-	</div>
-
-</form>
-@section Scripts {
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/8.1.2/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
-	<script>
-		tinymce.init({
-			selector:'#Content',
-			license_key: 'gpl'
-
-		})
-	</script>
+@model PostCreateViewModel
+@{
+    ViewData["Title"] = "Post Düzenle";
 }
 
+<form asp-controller="Posts" asp-action="Edit" method="post" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-lg-9">
+            <div class="app-card mb-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="app-feature-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            <h1 class="h4 fw-bold text-dark mb-1">Post Düzenle</h1>
+                            <p class="text-muted small mb-0">İçeriğinizi güncelleyin</p>
+                        </div>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    }
+                    <input type="hidden" asp-for="PostId">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-medium">Başlık</label>
+                        <input asp-for="Title" class="form-control form-control-lg">
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-medium">Açıklama</label>
+                        <input asp-for="Description" class="form-control form-control-lg">
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Url" class="form-label fw-medium">URL</label>
+                        <input asp-for="Url" class="form-control form-control-lg">
+                        <span asp-validation-for="Url" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Content" class="form-label fw-medium">İçerik</label>
+                        <textarea asp-for="Content" class="form-control" rows="8"></textarea>
+                        <span asp-validation-for="Content" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Gorseller</label>
+                        <input asp-for="ImageFiles" type="file" multiple accept="image/*" class="form-control" id="newImages">
+                        <span asp-validation-for="CoverIndex" class="text-danger small d-block mt-2"></span>
+
+                        <div id="newCoverPickerArea" class="mt-2 d-none">
+                            <p class="small fw-semibold mb-2">Yeni yuklenenlerden kapak resmi secin</p>
+                            <div id="newCoverPickerList" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+
+                        @if (Model.ExistingImagePaths?.Any() == true)
+                        {
+                            <div class="mt-3">
+                                <p class="small fw-semibold mb-2">Mevcut kapak resmi secimi</p>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                @foreach (var image in Model.ExistingImagePaths)
+                                {
+                                    var isSelected = string.Equals(Model.SelectedCoverImagePath, image, StringComparison.OrdinalIgnoreCase);
+                                    <label class="border rounded p-2 text-center" style="width: 110px;">
+                                        <input class="form-check-input mb-2 existing-cover-radio" type="radio" name="SelectedCoverImagePath" value="@image" @(isSelected ? "checked" : "") />
+                                        <img src="/images/@image" class="rounded border" style="width: 80px; height: 80px; object-fit: cover;" />
+                                    </label>
+                                }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="form-check form-switch mb-4">
+                            <input asp-for="IsActive" class="form-check-input">
+                            <label asp-for="IsActive" class="form-check-label fw-medium"></label>
+                        </div>
+                    }
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg me-1"></i>Kaydet
+                        </button>
+                        <a asp-controller="Posts" asp-action="List" class="btn btn-outline-secondary btn-lg">İptal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="app-card">
+                <div class="card-header bg-white border-0 py-4 px-4">
+                    <h5 class="mb-0 fw-semibold text-dark">
+                        <i class="bi bi-tags text-primary me-2"></i>Etiketler
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    @foreach (var tag in ViewBag.Tags)
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" name="tagIds" type="checkbox" value="@tag.TagId" id="tag_@tag.TagId"
+                                   @(Model.Tags.Any(i => i.TagId == tag.TagId) ? "checked" : "")>
+                            <label class="form-check-label" for="tag_@tag.TagId">@tag.Text</label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/8.1.2/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+    <script>
+        tinymce.init({
+            selector: '#Content',
+            license_key: 'gpl'
+        });
+
+        const newImagesInput = document.getElementById('newImages');
+        const newCoverPickerArea = document.getElementById('newCoverPickerArea');
+        const newCoverPickerList = document.getElementById('newCoverPickerList');
+
+        if (newImagesInput) {
+            newImagesInput.addEventListener('change', function () {
+                const existingCoverRadios = document.querySelectorAll('.existing-cover-radio');
+                if (!this.files || this.files.length === 0) {
+                    newCoverPickerArea.classList.add('d-none');
+                    newCoverPickerList.innerHTML = '';
+                    existingCoverRadios.forEach(r => r.disabled = false);
+                    return;
+                }
+
+                existingCoverRadios.forEach(r => r.checked = false);
+                existingCoverRadios.forEach(r => r.disabled = true);
+
+                newCoverPickerList.innerHTML = '';
+                Array.from(this.files).forEach((file, index) => {
+                    const wrapper = document.createElement('label');
+                    wrapper.className = 'border rounded p-2 text-center small';
+                    wrapper.style.width = '110px';
+                    wrapper.innerHTML = `
+                        <input class="form-check-input mb-2" type="radio" name="CoverIndex" value="${index}">
+                        <div class="text-truncate" title="${file.name}">${file.name}</div>
+                    `;
+                    newCoverPickerList.appendChild(wrapper);
+                });
+
+                if (this.files.length === 1) {
+                    const radio = newCoverPickerList.querySelector('input[name="CoverIndex"]');
+                    if (radio) {
+                        radio.checked = true;
+                    }
+                }
+
+                newCoverPickerArea.classList.remove('d-none');
+            });
+        }
+    </script>
+}

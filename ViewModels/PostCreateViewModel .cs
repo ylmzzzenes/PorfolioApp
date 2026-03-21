@@ -1,4 +1,4 @@
-﻿using PortfolioApp.Data.Models;
+using PortfolioApp.Data.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace PortfolioApp.ViewModels
@@ -23,8 +23,10 @@ namespace PortfolioApp.ViewModels
             [Display(Name = "Url ")]
             public string? Url { get; set; }
             public string? CoverImagePath { get; set; }
-            public IFormFile? ImageFile { get; set; }  
+            public List<IFormFile>? ImageFiles { get; set; }
+            public List<string> ExistingImagePaths { get; set; } = new();
             public int? CoverIndex { get; set; }
+            public string? SelectedCoverImagePath { get; set; }
             public bool IsActive { get; set; }
             public List<Tag> Tags { get; set; } = new();
            
