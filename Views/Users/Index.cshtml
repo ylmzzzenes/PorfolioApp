@@ -1,35 +1,46 @@
-﻿@model IEnumerable<AppUser>
-<a class="btn btn-primary" asp-controller="Account" asp-action="Register">Register</a>
-<hr>
-<table class="table table-sm table-ordered">
-	<thead>
-		<tr>
-			<th>Id</th>
-			<th>Name</th>
-			<th>Email</th>
-			<th>Resimler</th>
-			<th style="width: 125px;"></th>
-		</tr>
-	</thead>
-	<tbody>
-		@foreach(var user in Model){
-			<tr>
-				<td>@user.Id</td>
-				<td>@user.FullName</td>
-				<td>@user.Email</td>
-				<td>
-					<div class="my-4 d-flex">
-						<img src="~/Images/@user.ProfilePicture" alt="" class="avatar rounded-circle float-start me-3" style="width:50px;height:50px;object-fit:cover;">
-					</div>
-				</td>
-				<td>
-					<a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-primary btn-sm">Edit</a>
-					<form asp-action="Delete" method="post" onsubmit="return confirm('Emin misiniz?')" style="display: inline-block;">
-						<input type="hidden" value="@user.Id" name="id">
-						<button type="submit" href="" class="btn btn-danger btn-sm">Delete</button>
-					</form>
-				</td>
-			</tr>
-		}
-	</tbody>
-</table>
+@model IEnumerable<AppUser>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<div class="app-card">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-semibold text-dark">Kullanıcı Yönetimi</h5>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>Yeni Kullanıcı
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 80px;">Görsel</th>
+                        <th class="py-3">Ad Soyad</th>
+                        <th class="py-3">E-posta</th>
+                        <th class="pe-4 py-3 text-end" style="width: 180px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr class="border-top">
+                            <td class="ps-4 py-3">
+                                <img src="/images/@user.ProfilePicture" alt="" class="rounded-circle flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;" onerror="this.src='https://ui-avatars.com/api/?name=@(Uri.EscapeDataString(user.FullName ?? "U"))&size=48&background=6366f1&color=fff'">
+                            </td>
+                            <td class="fw-medium py-3">@user.FullName</td>
+                            <td class="py-3 text-muted">@user.Email</td>
+                            <td class="pe-4 py-3 text-end">
+                                <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <form asp-action="Delete" method="post" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')" class="d-inline">
+                                    <input type="hidden" value="@user.Id" name="id">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

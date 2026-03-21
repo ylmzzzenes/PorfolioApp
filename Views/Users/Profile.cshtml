@@ -1,33 +1,86 @@
-﻿@model AppUser
+@model AppUser
+@{
+    ViewData["Title"] = Model.FullName ?? Model.UserName;
+}
 
 <div class="row">
-	<div class="col-md-2">
-		<div class="bg-white p-2">
-			<img src="/images/@Model.ProfilePicture" class="img-fluid" alt=""></img>
-		</div>
-	</div>
-	<div class="col-md-10">
-		<div class="bg-white p-2">
-			<h5>@Model.FullName</h5>
-			<hr>
-			<div id="posts">
-				<h5 class="my-4">Yayınlanan Gönderiler</h5>
-				<ul class="list-group">
-					@foreach (var post in @Model.Posts)
-					{
-						<li class="list-group-item"><i class="bi bi-caret-right-fill"></i><a href="/posts/details/@post.Url">@post.Title</a></li>
-					}
-				</ul>
-			</div>
-			<div id="comments">
-				<h5 class="my-4">Yorumlar</h5>
-				<ul class="list-group">
-					@foreach (var comment in @Model.Comments)
-					{
-						<li class="list-group-item"><i class="bi bi-chat-right-fill"></i> @comment.Text <i><u>[@comment.Post.Title]</u></i></li>
-					}
-				</ul>
-			</div>
-		</div>
-	</div>
+    <div class="col-lg-4 col-xl-3 mb-4 mb-lg-0">
+        <div class="app-card h-100 overflow-hidden">
+            <div class="card-body text-center p-4 p-lg-5">
+                <div class="mb-3 position-relative d-inline-block">
+                    <img src="/images/@(Model.ProfilePicture ?? "default-avatar.png")" 
+                         class="rounded-circle border border-3 border-white shadow"
+                         style="width: 130px; height: 130px; object-fit: cover;"
+                         alt="@Model.FullName"
+                         onerror="this.src='https://ui-avatars.com/api/?name=@(Uri.EscapeDataString(Model.FullName ?? Model.UserName ?? "U"))&size=130&background=6366f1&color=fff'">
+                </div>
+                <h4 class="fw-bold mb-1 text-dark">@Model.FullName</h4>
+                <p class="text-muted small mb-0">@@@Model.UserName</p>
+                @if (User.Identity?.IsAuthenticated == true && (User.Identity.Name == Model.UserName || User.IsInRole("Admin")))
+                {
+                    <a asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                        <i class="bi bi-pencil me-1"></i>Profili Düzenle
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8 col-xl-9">
+        <div class="app-card mb-4">
+            <div class="card-header bg-white border-0 py-4 px-4">
+                <h5 class="mb-0 fw-semibold text-dark">
+                    <i class="bi bi-journal-text text-primary me-2"></i>Yayınlanan Gönderiler
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Posts?.Any() == true)
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var post in Model.Posts)
+                        {
+                            <li class="list-group-item d-flex align-items-center border-0 py-3 px-4 border-bottom">
+                                <i class="bi bi-caret-right-fill text-primary me-2 small"></i>
+                                <a asp-controller="Posts" asp-action="Details" asp-route-url="@post.Url" class="text-decoration-none text-dark stretched-link fw-medium">
+                                    @post.Title
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0 p-4">Henüz yayınlanmış gönderi yok.</p>
+                }
+            </div>
+        </div>
+
+        <div class="app-card">
+            <div class="card-header bg-white border-0 py-4 px-4">
+                <h5 class="mb-0 fw-semibold text-dark">
+                    <i class="bi bi-chat-dots text-primary me-2"></i>Yorumlar
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Comments?.Any() == true)
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var comment in Model.Comments)
+                        {
+                            <li class="list-group-item border-0 py-3 px-4 border-bottom">
+                                <i class="bi bi-chat-right-fill text-secondary me-2 small"></i>
+                                <span>@comment.Text</span>
+                                <a asp-controller="Posts" asp-action="Details" asp-route-url="@comment.Post?.Url" class="text-primary small text-decoration-none ms-1">
+                                    — @comment.Post?.Title
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0 p-4">Henüz yorum yok.</p>
+                }
+            </div>
+        </div>
+    </div>
 </div>
