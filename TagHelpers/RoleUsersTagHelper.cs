@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using PortfolioApp.Data.Models;
+using PortfolioApp.Domain.Entities;
 
 namespace PortfolioApp.TagHelpers
 {

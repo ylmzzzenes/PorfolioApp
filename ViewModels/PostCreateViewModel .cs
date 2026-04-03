@@ -1,4 +1,4 @@
-using PortfolioApp.Data.Models;
+using PortfolioApp.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace PortfolioApp.ViewModels

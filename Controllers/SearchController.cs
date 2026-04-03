@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using PortfolioApp.Data.Data.Abstract;
-using PortfolioApp.Data.Models;
+using Microsoft.AspNetCore.Mvc;
+using PortfolioApp.Application.Abstractions.Abstract;
+using PortfolioApp.Domain.Entities;
 using PortfolioApp.ViewModels;
 
 public class SearchController : Controller

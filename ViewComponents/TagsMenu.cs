@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PortfolioApp.Data.Data.Abstract;
+using PortfolioApp.Application.Abstractions.Abstract;
 
 namespace PortfolioApp.ViewComponents
 {
