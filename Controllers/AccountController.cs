@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using PortfolioApp.Data.Data.Abstract;
-using PortfolioApp.Data.Models;
+using PortfolioApp.Application.Abstractions.Abstract;
+using PortfolioApp.Domain.Entities;
 using PortfolioApp.ViewModels;
+using IEmailSender = PortfolioApp.Application.Abstractions.Abstract.IEmailSender;
 
 namespace PortfolioApp.Controllers
 {

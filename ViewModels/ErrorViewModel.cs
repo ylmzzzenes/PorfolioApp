@@ -1,4 +1,4 @@
-﻿namespace PortfolioApp.Data.Models
+﻿namespace PortfolioApp.ViewModels
 {
     public class ErrorViewModel
     {

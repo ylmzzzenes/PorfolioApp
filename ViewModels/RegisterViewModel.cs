@@ -2,7 +2,7 @@
 using System.Globalization;
 
 
-namespace PortfolioApp.Data.Models
+namespace PortfolioApp.ViewModels
 {
     public class RegisterViewModel
     {

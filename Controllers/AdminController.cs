@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PortfolioApp.Data.Data.Abstract;
-using PortfolioApp.Data.Models;
+using PortfolioApp.Application.Abstractions.Abstract;
+using PortfolioApp.Domain.Entities;
 
 namespace PortfolioApp.Controllers
 {
