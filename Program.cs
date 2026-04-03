@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using PortfolioApp.Data.Data.Abstract;
-using PortfolioApp.Data.Data.Concrete;
-using PortfolioApp.Data.Data.Concrete.EfCore;
-using PortfolioApp.Data.Models;
+using PortfolioApp.Application.Abstractions.Abstract;
+using PortfolioApp.Domain.Entities;
+using PortfolioApp.Infrastructure.Persistence.Context;
+using PortfolioApp.Infrastructure.Services;
+using PortfolioApp.Infrastructure.Services.EfCore;
+using IEmailSender = PortfolioApp.Application.Abstractions.Abstract.IEmailSender;
 
 namespace PortfolioApp
 {
