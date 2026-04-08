@@ -19,8 +19,7 @@ namespace PortfolioApp
             builder.Services.AddDbContext<PortfolioAppContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("PortfolioApp"));
-
-        });
+            });
             
             builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<PortfolioAppContext>().AddDefaultTokenProviders();
             
