@@ -14,7 +14,7 @@
                     <div class="mb-3">
                         @foreach (var tag in Model.Tags)
                         {
-                            <a asp-controller="Posts" asp-action="Index" asp-route-tag="@tag.Url" class="badge bg-@(tag.Color ) bg-opacity-10 text-@(tag.Color ) text-decoration-none me-1 mb-1 px-3 py-2">@tag.Text</a>
+                            <a asp-controller="Posts" asp-action="Index" asp-route-tag="@tag.Url" class="badge bg-@(tag.Color) bg-opacity-10 text-@(tag.Color) text-decoration-none me-1 mb-1 px-3 py-2">@tag.Text</a>
                         }
                     </div>
                 }
@@ -84,7 +84,8 @@
                         {
                             <hr class="my-4">
                             <h6 class="fw-semibold mb-3 text-dark">Yorum Ekle</h6>
-                            <form id="commentForm">
+                            <form id="commentForm" method="post">
+                                @Html.AntiForgeryToken()
                                 <input type="hidden" id="PostId" name="PostId" value="@Model.PostId">
                                 <div class="mb-3">
                                     <label for="Text" class="form-label visually-hidden">Yorum</label>
@@ -140,7 +141,8 @@
                     dataType: 'json',
                     data: {
                         postId: $("#PostId").val(),
-                        text: $("#Text").val()
+                        text: $("#Text").val(),
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
                     },
                     success: function (yorum) {
                         var date = new Date(yorum.publishedOn);

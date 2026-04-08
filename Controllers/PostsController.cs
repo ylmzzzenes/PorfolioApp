@@ -46,40 +46,57 @@ namespace PortfolioApp.Controllers
 
         public async Task<IActionResult> Details(string url)
         {
-            return View(await
-                _postRepository
+            var post = await _postRepository
                 .Posts
-                .Include(x =>x.AppUser)
-                .Include(x =>x.Tags)
+                .Include(x => x.AppUser)
+                .Include(x => x.Tags)
                 .Include(x => x.Images)
                 .Include(x => x.Comments)
                 .ThenInclude(x => x.AppUser)
-                .FirstOrDefaultAsync(p => p.Url == url)
-                );
+                .FirstOrDefaultAsync(p => p.Url == url);
+
+            if (post == null)
+            {
+                return NotFound();
+            }
+
+            return View(post);
         }
 
         [Authorize]
-        public async Task<JsonResult> AddComment(int postId, string text)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int postId, string text)
         {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return BadRequest();
+            }
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
             var userName = User.FindFirstValue(ClaimTypes.Name);
             var user = await _userRepository.Users.FirstOrDefaultAsync(x => x.Id == userId);
             var avatar = user?.ProfilePicture;
 
-            var entity = new Comment 
+            var entity = new Comment
             {
-                Text =text,
+                Text = text.Trim(),
                 PostId = postId,
-                AppUserId = userId!,
+                AppUserId = userId,
                 PublishedOn = DateTime.Now
             };
 
             _commentRepository.CreateComment(entity);
 
-            return Json(new 
+            return Json(new
             {
                 userName,
-                text,
+                text = entity.Text,
                 avatar,
                 entity.PublishedOn
             });
@@ -145,7 +162,7 @@ namespace PortfolioApp.Controllers
         }
 
         [Authorize]
-        public async Task<IActionResult> Edit (int? id)
+        public async Task<IActionResult> Edit(int? id)
         {
             if(id == null)
             {
@@ -245,11 +262,15 @@ namespace PortfolioApp.Controllers
             return RedirectToAction("List");
         }
 
+        [Authorize]
         public IActionResult CreateTag()
         {
             return View();
         }
+
+        [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CreateTag(TagViewModel model)
         {
             if (ModelState.IsValid)
