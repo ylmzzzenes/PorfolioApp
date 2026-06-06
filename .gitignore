@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# User-uploaded media (keep folder via .gitkeep)
+wwwroot/images/*
+!wwwroot/images/.gitkeep
+wwwroot/Images/*
+!wwwroot/images/.gitkeep
