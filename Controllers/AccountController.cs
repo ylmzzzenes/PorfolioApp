@@ -142,10 +142,15 @@ namespace PortfolioApp.Controllers
             return View(model);
         }
 
-        public async Task<IActionResult> logout()
+        public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("login", "account");
+            return RedirectToAction("Login", "Account");
+        }
+
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
         public IActionResult ForgotPassword()
