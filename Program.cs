@@ -20,9 +20,11 @@ namespace PortfolioApp
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("PortfolioApp"));
             });
-            
-            builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<PortfolioAppContext>().AddDefaultTokenProviders();
-            
+
+            builder.Services.AddIdentity<AppUser, AppRole>()
+                .AddEntityFrameworkStores<PortfolioAppContext>()
+                .AddDefaultTokenProviders();
+
             builder.Services.Configure<IdentityOptions>(options =>
             {
                 options.Password.RequiredLength = 5;
@@ -33,7 +35,7 @@ namespace PortfolioApp
                 options.User.RequireUniqueEmail = true;
                 options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
 
-                options.SignIn.RequireConfirmedEmail = true;    
+                options.SignIn.RequireConfirmedEmail = true;
             });
 
             builder.Services.ConfigureApplicationCookie(options =>
@@ -45,14 +47,14 @@ namespace PortfolioApp
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
             });
 
-            builder.Services.AddScoped<IEmailSender, SmtpEmailSender>(i =>
-                 new SmtpEmailSender(
-                 builder.Configuration["EmailSender:Host"],
-                 builder.Configuration.GetValue<int>("EmailSender:Port"),
-                 builder.Configuration.GetValue<bool>("EmailSender:EnableSSL"),
-                 builder.Configuration["EmailSender:UserName"],
-                 builder.Configuration["EmailSender:Password"])
-         );
+            builder.Services.AddScoped<IEmailSender>(sp =>
+                new SmtpEmailSender(
+                    builder.Configuration["EmailSender:Host"],
+                    builder.Configuration.GetValue<int>("EmailSender:Port"),
+                    builder.Configuration.GetValue<bool>("EmailSender:EnableSsl"),
+                    builder.Configuration["EmailSender:UserName"],
+                    builder.Configuration["EmailSender:Password"]));
+
             builder.Services.AddScoped<IPostRepository, EfPostRepository>();
             builder.Services.AddScoped<ICommentRepository, EfCommentRepository>();
             builder.Services.AddScoped<ITagRepository, EfTagRepository>();
@@ -63,11 +65,17 @@ namespace PortfolioApp
             builder.Services.AddScoped<IPostManagementService, PostManagementService>();
 
             var app = builder.Build();
-        
-            if (!app.Environment.IsDevelopment())
+
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            else
             {
                 app.UseExceptionHandler("/Home/Error");
+                app.UseHsts();
             }
+
             app.UseHttpsRedirection();
             app.UseStaticFiles();
             app.UseRouting();
@@ -77,32 +85,38 @@ namespace PortfolioApp
             app.MapControllerRoute(
                 name: "post_details",
                 pattern: "posts/details/{url}",
-                defaults: new { controller = "Posts", action = "Details" }
-                );
+                defaults: new { controller = "Posts", action = "Details" });
+
             app.MapControllerRoute(
                 name: "posts_by_tag",
                 pattern: "posts/tags/{tag}",
-                defaults: new { controller = "Posts", action = "Index" }
-                );
+                defaults: new { controller = "Posts", action = "Index" });
+
             app.MapControllerRoute(
                 name: "user_profile",
                 pattern: "profile/{username}",
-                defaults: new { controller = "Users", action = "Profile" }
-                );
+                defaults: new { controller = "Users", action = "Profile" });
+
             app.MapControllerRoute(
                 name: "default",
-                pattern:"{controller=Home}/{action=Index}/{id?}"
-                );
+                pattern: "{controller=Home}/{action=Index}/{id?}");
 
-            SeedIdentityData(app).GetAwaiter().GetResult();
+            InitializeDatabase(app).GetAwaiter().GetResult();
             app.Run();
         }
 
-        private static async Task SeedIdentityData(WebApplication app)
+        private static async Task InitializeDatabase(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
-            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var context = scope.ServiceProvider.GetRequiredService<PortfolioAppContext>();
+            await context.Database.MigrateAsync();
+            await SeedIdentityData(scope.ServiceProvider, app.Configuration);
+        }
+
+        private static async Task SeedIdentityData(IServiceProvider services, IConfiguration configuration)
+        {
+            var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
+            var userManager = services.GetRequiredService<UserManager<AppUser>>();
 
             string[] roles = ["Admin", "User"];
             foreach (var role in roles)
@@ -113,8 +127,16 @@ namespace PortfolioApp
                 }
             }
 
-            const string adminEmail = "defaultAdmin52@gmail.com";
-            const string adminPassword = "1020Enes,";
+            var seedEnabled = configuration.GetValue<bool>("AdminSeed:Enabled");
+            var adminEmail = configuration["AdminSeed:Email"];
+            var adminPassword = configuration["AdminSeed:Password"];
+            var adminFullName = configuration["AdminSeed:FullName"] ?? "Default Admin";
+
+            if (!seedEnabled || string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+            {
+                return;
+            }
+
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
             if (adminUser == null)
@@ -124,7 +146,7 @@ namespace PortfolioApp
                     UserName = adminEmail,
                     Email = adminEmail,
                     EmailConfirmed = true,
-                    FullName = "Default Admin"
+                    FullName = adminFullName
                 };
 
                 var createResult = await userManager.CreateAsync(adminUser, adminPassword);
