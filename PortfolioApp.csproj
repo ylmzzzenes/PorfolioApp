@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>portfolio-app-76930785-ed4b-4a15-b9e2</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
